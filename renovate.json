@@ -1,8 +1,21 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
   "timezone": "Asia/Tokyo",
   "dependencyDashboard": false,
   "prConcurrentLimit": 0,
-  "schedule": ["* 0 * * *"]
+  "schedule": [
+    "* 0 * * *"
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days",
+      "automerge": true
+    }
+  ]
 }
