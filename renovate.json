@@ -16,6 +16,11 @@
       "matchUpdateTypes": ["major", "minor", "patch"],
       "minimumReleaseAge": "7 days",
       "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["pinDigest"],
+      "automerge": true
     }
   ]
 }
