@@ -23,7 +23,7 @@ If `check` fails, the pull request stays open and has to be handled by hand.
 
 1. The `flake-update` workflow runs `nix flake update` and sets `ZOLA_VERSION` to the Zola version it provides. If nothing changes, it stops here.
 2. It pushes the update to the branch `flake-update` and runs the `test` workflow there.
-3. If `check` passes, it reports the result as a commit status, pushes the commit to `main` and deletes the branch.
+3. If `check` and `lefthook` pass, it reports the result as a commit status, pushes the commit to `main` and deletes the branch.
 
 If it fails, `main` stays as it is and the next run tries again. To update at once, run the `flake-update` workflow by hand on `main`.
 
@@ -32,9 +32,26 @@ If it fails, `main` stays as it is and the next run tries again. To update at on
 | Job              | Runs                                                  | Required |
 | ---------------- | ----------------------------------------------------- | -------- |
 | `check`          | `zola check --skip-external-links`, then `zola build` | Yes      |
+| `lefthook`       | The [Git hooks](#git-hooks)                           | No       |
 | `external-links` | `zola check`                                          | No       |
 
+`lefthook` is not required by the ruleset, so it does not stop the automerge of Renovate. The updates of `flake.lock` and `ZOLA_VERSION` do wait for it.
+
 `external-links` is not required, because external sites can fail for reasons unrelated to the update. The tests do not check how the site looks.
+
+## Git hooks
+
+[lefthook](https://github.com/evilmartians/lefthook) runs these commands before every commit. They are defined in [`lefthook.yml`](../lefthook.yml).
+
+| Hook       | Runs                               |
+| ---------- | ---------------------------------- |
+| `check`    | `zola check --skip-external-links` |
+| `build`    | `zola build`                       |
+| `gitleaks` | `gitleaks protect --staged`        |
+
+Entering the Nix dev shell (`nix develop` or direnv) in the root of the repository installs the hooks. Commit from there, because it also provides the tools.
+
+Hooks can be skipped, and commits made on GitHub or by Renovate do not run them. So the [`lefthook` workflow](workflows/lefthook.yaml) runs them again on all files, fails if they change a file, and scans the whole history with gitleaks. It is called by the `test` workflow as the job `lefthook`.
 
 ## Setup
 

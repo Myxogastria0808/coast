@@ -18,7 +18,15 @@
           mkShell {
             buildInputs = [
               zola
+              lefthook
+              gitleaks
             ];
+            shellHook = ''
+              # Only in the root of this repository, not where the shell is entered from
+              if [ -f lefthook.yml ] && [ -e .git ]; then
+                lefthook install >&2
+              fi
+            '';
           };
       }
     );
