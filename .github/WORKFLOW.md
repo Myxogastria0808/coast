@@ -11,11 +11,11 @@ Dependency updates are merged automatically if the tests pass.
 
 1. Renovate opens a pull request for an update.
 2. The [`test` workflow](workflows/test.yaml) runs.
-3. The pull request is merged if `check` passes. This includes major updates.
+3. The pull request is merged if `check` and `lefthook` pass. This includes major updates.
 
 Renovate also pins the actions to commit hashes. Those pull requests are merged without the 7 day wait, because they do not change the version.
 
-If `check` fails, the pull request stays open and has to be handled by hand.
+If one of them fails, the pull request stays open and has to be handled by hand.
 
 ## Updates of `flake.lock` and `ZOLA_VERSION`
 
@@ -23,7 +23,7 @@ If `check` fails, the pull request stays open and has to be handled by hand.
 
 1. The `flake-update` workflow runs `nix flake update` and sets `ZOLA_VERSION` to the Zola version it provides. If nothing changes, it stops here.
 2. It pushes the update to the branch `flake-update` and runs the `test` workflow there.
-3. If `check` and `lefthook` pass, it reports the result as a commit status, pushes the commit to `main` and deletes the branch.
+3. If `check` and `lefthook` pass, it reports the results as commit statuses, pushes the commit to `main` and deletes the branch.
 
 If it fails, `main` stays as it is and the next run tries again. To update at once, run the `flake-update` workflow by hand on `main`.
 
@@ -32,10 +32,8 @@ If it fails, `main` stays as it is and the next run tries again. To update at on
 | Job              | Runs                                                  | Required |
 | ---------------- | ----------------------------------------------------- | -------- |
 | `check`          | `zola check --skip-external-links`, then `zola build` | Yes      |
-| `lefthook`       | The [Git hooks](#git-hooks)                           | No       |
+| `lefthook`       | The [Git hooks](#git-hooks)                           | Yes      |
 | `external-links` | `zola check`                                          | No       |
-
-`lefthook` is not required by the ruleset, so it does not stop the automerge of Renovate. The updates of `flake.lock` and `ZOLA_VERSION` do wait for it.
 
 `external-links` is not required, because external sites can fail for reasons unrelated to the update. The tests do not check how the site looks.
 
@@ -55,7 +53,7 @@ Hooks can be skipped, and commits made on GitHub or by Renovate do not run them.
 
 ## Setup
 
-**Ruleset `protect-main`.** Requires `check` from GitHub Actions, and forbids force pushes and deletion. Repository admins can bypass it. Renaming the job `check` breaks the updates until the ruleset and the `flake-update` workflow are changed too.
+**Ruleset `protect-main`.** Requires `check` and `lefthook / lefthook` from GitHub Actions, and forbids force pushes and deletion. Repository admins can bypass it. Renaming one of these jobs breaks the updates until the ruleset and the `flake-update` workflow are changed too.
 
 **Auto-merge.** "Allow auto-merge" is enabled in the repository settings.
 
