@@ -11,6 +11,9 @@ permissions:
   contents: read
 
 jobs:
+  lefthook:
+    uses: ./.github/workflows/lefthook.yaml
+
   # Required status check: Renovate automerge depends on this job name.
   check:
     runs-on: ubuntu-latest

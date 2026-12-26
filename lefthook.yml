@@ -1,0 +1,8 @@
+pre-commit:
+  commands:
+    check:
+      run: zola check --skip-external-links
+    build:
+      run: zola build
+    gitleaks:
+      run: gitleaks protect --staged
